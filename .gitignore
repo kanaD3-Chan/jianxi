@@ -2,3 +2,10 @@
 syscalling/a
 *.o
 *.out
+boa/boa/boa
+boa-0.94.13/boa-0.94.13/src/boa
+boa-0.94.13/boa-0.94.13/src/boa_indexer
+
+# Boa 运行日志（保留目录）
+boa/log/*
+!boa/log/.gitkeep

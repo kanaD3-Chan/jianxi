@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SLsec · 网络安全实验室 | 砺剑护盾 · 攻防兼备</title>
+  <meta name="description" content="平顶山学院信息工程学院 SLsec 网络安全实验室——专注于 CTF 竞赛训练、漏洞研究与安全工具开发。砺剑护盾，攻防兼备。">
+  <meta name="theme-color" content="#f5f4ed">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c96442'/%3E%3Cg fill='none' stroke='%23faf9f5' stroke-width='4.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14h26M19 50h26M23 14c0 11 9 14 9 18s-9 7-9 18M41 14c0 11-9 14-9 18s9 7 9 18'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('slsec-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+        if (localStorage.getItem('slsec-lang') === 'en') {
+          document.documentElement.dataset.lang = 'en';
+          document.documentElement.lang = 'en';
+        }
+      } catch (e) {}
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+  <style>
+    /* ============================================================
+       SLsec · Claude-inspired design system
+       Parchment canvas · Ivory surfaces · Terracotta accent
+       Serif headlines weight 500 · Sans UI · Warm-only neutrals
+       Bilingual: 中文 / English
+       ============================================================ */
+
+    :root {
+      /* surfaces & background */
+      --bg: #f5f4ed;
+      --bg-soft: #f0eee6;
+      --surface: #faf9f5;
+      --surface-2: #ffffff;
+      --sand: #e8e6dc;
+      --chip: #f0eee6;
+
+      /* warm ink & neutrals */
+      --text: #141413;
+      --text-2: #5e5d59;
+      --text-3: #87867f;
+      --muted: #87867f;
+      --charcoal: #4d4c48;
+      --dark-warm: #3d3d3a;
+
+      /* terracotta accents */
+      --accent: #c96442;
+      --accent-2: #d97757;
+      --accent-strong: #b55536;
+      --accent-soft: #f7e9e2;
+      --accent-ink: #faf9f5;
+      --sage: #7c8b6f;
+      --sage-soft: #ecefe5;
+
+      /* borders, rings & shadows */
+      --line: #f0eee6;
+      --line-strong: #e8e6dc;
+      --ring: #d1cfc5;
+      --ring-deep: #c2c0b6;
+      --shadow-whisper: 0 4px 24px rgba(0, 0, 0, .05);
+      --shadow-ring: 0 0 0 1px var(--ring);
+
+      /* typography */
+      --font-display: 'Anthropic Serif', Georgia, 'Times New Roman', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+      --font-body: 'Anthropic Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+      --font-mono: 'Anthropic Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+      --max: 1200px;
+      --pad: clamp(20px, 4vw, 40px);
+      --ease: cubic-bezier(.22, .61, .36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #141413;
+      --bg-soft: #1f1e1c;
+      --surface: #30302e;
+      --surface-2: #383835;
+      --sand: #30302e;
+      --chip: #292927;
+
+      --text: #faf9f5;
+      --text-2: #b0aea5;
+      --text-3: #87867f;
+      --muted: #87867f;
+      --charcoal: #d1cfc5;
+      --dark-warm: #e0ded5;
+
+      --accent: #d97757;
+      --accent-2: #e08a6c;
+      --accent-strong: #e69074;
+      --accent-soft: rgba(201, 100, 66, .17);
+      --accent-ink: #faf9f5;
+      --sage: #9aad88;
+      --sage-soft: rgba(124, 139, 111, .18);
+
+      --line: #30302e;
+      --line-strong: #3d3d3a;
+      --ring: #4a4a46;
+      --ring-deep: #5a5a55;
+      --shadow-whisper: 0 4px 24px rgba(0, 0, 0, .28);
+      --shadow-ring: 0 0 0 1px var(--ring);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      color-scheme: light;
+    }
+    [data-theme="dark"] { color-scheme: dark; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color .4s ease, color .4s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { font: inherit; color: inherit; }
+    ::selection { background: rgba(201, 100, 66, .22); color: var(--text); }
+
+    :focus-visible {
+      outline: 2px solid #3898ec;
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+    /* ---------- bilingual switching ---------- */
+    .t-en { display: none; }
+    html[data-lang="en"] .t-zh { display: none; }
+    html[data-lang="en"] .t-en { display: inline; }
+    html[data-lang="en"] .hero h1 { max-width: 17em; }
+    html[data-lang="en"] .sec-head h2 { max-width: 18em; }
+    html[data-lang="en"] .about-copy p { text-align: left; }
+    html[data-lang="en"] body { letter-spacing: -.005em; }
+
+    .skip {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 200;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: .85rem;
+      transform: translateY(-170%);
+      transition: transform .25s ease;
+    }
+    .skip:focus { transform: none; }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      z-index: 120;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      pointer-events: none;
+    }
+
+    /* ---------- page load curtain ---------- */
+    .preloader { display: none; }
+    .js .preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      transition: transform .95s cubic-bezier(.76, 0, .24, 1) .1s;
+      will-change: transform;
+    }
+    .js .preloader::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--line-strong);
+    }
+    .preloader-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .preloader-mark {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #faf9f5;
+      box-shadow: 0 0 0 1px var(--accent);
+      animation: preMark 1.4s var(--ease) infinite alternate;
+    }
+    .preloader-mark svg { width: 24px; height: 32px; }
+    .preloader-word {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 500;
+      letter-spacing: .01em;
+      color: var(--text);
+      animation: preWord 1.3s var(--ease) both;
+    }
+    .preloader-line {
+      width: 120px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--line-strong);
+      overflow: hidden;
+    }
+    .preloader-line i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      animation: preLine 1.05s cubic-bezier(.65, 0, .35, 1) both;
+    }
+    .js .preloader .preloader-inner {
+      transition: opacity .32s ease, transform .42s var(--ease);
+    }
+    html.is-loaded .preloader { transform: translateY(-100%); pointer-events: none; }
+    html.is-loaded .preloader .preloader-inner { opacity: 0; transform: translateY(-14px); }
+
+    /* ---------- hero staged entrance ---------- */
+    .js .hero-badge,
+    .js .hero h1,
+    .js .hero-lead,
+    .js .hero-actions,
+    .js .hero-stats,
+    .js .hero-art .art-card {
+      opacity: 0;
+      transform: translateY(30px);
+      filter: blur(7px);
+    }
+    html.is-loaded .hero-badge { animation: riseIn .85s var(--ease) both; animation-delay: .04s; }
+    html.is-loaded .hero h1 { animation: heroTitleIn 1.05s var(--ease) both; animation-delay: .11s; }
+    html.is-loaded .hero-lead { animation: riseIn .9s var(--ease) both; animation-delay: .24s; }
+    html.is-loaded .hero-actions { animation: riseIn .85s var(--ease) both; animation-delay: .34s; }
+    html.is-loaded .hero-stats { animation: riseIn .85s var(--ease) both; animation-delay: .44s; }
+    html.is-loaded .hero-art .art-card { animation: cardIn 1.15s var(--ease) both; animation-delay: .5s; }
+
+    /* ---------- scroll reveal (staged, with depth) ---------- */
+    .js [data-reveal] {
+      opacity: 0;
+      transform: translateY(30px) scale(.985);
+      filter: blur(6px);
+      transition:
+        opacity .85s var(--ease),
+        transform .85s var(--ease),
+        filter .85s var(--ease);
+      transition-delay: calc(var(--i, 0) * 70ms);
+    }
+    .js [data-reveal].in { opacity: 1; transform: none; filter: blur(0); }
+
+    /* ---------- buttons (ring-shadow system) ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: var(--font-body);
+      font-size: .95rem;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: .005em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        transform .22s var(--ease),
+        background-color .22s ease,
+        border-color .22s ease,
+        box-shadow .22s ease,
+        color .22s ease;
+    }
+    .btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -140%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .32), transparent);
+      transform: skewX(-20deg);
+      transition: left .75s var(--ease);
+      pointer-events: none;
+    }
+    .btn-primary:hover::after { left: 170%; }
+    .btn-primary:hover {
+      background: var(--accent-strong);
+      box-shadow: 0 0 0 1px var(--accent-strong);
+    }
+
+    .btn-outline {
+      background: var(--surface-2);
+      border-color: var(--line-strong);
+      color: var(--text);
+      box-shadow: 0 0 0 1px var(--line-strong);
+    }
+    .btn-outline:hover {
+      background: var(--sand);
+      border-color: var(--ring);
+      box-shadow: 0 0 0 1px var(--ring);
+    }
+
+    .btn-sm { padding: 8px 15px; font-size: .86rem; border-radius: 10px; }
+
+    .icon-btn {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      flex: 0 0 auto;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--sand);
+      color: var(--charcoal);
+      box-shadow: 0 0 0 1px var(--ring);
+      cursor: pointer;
+      transition: background-color .22s ease, color .22s ease, box-shadow .22s ease, transform .22s ease;
+    }
+    .icon-btn:hover {
+      background: var(--line-strong);
+      color: var(--text);
+      box-shadow: 0 0 0 1px var(--ring-deep);
+      transform: translateY(-1px);
+    }
+    .icon-btn svg { width: 17px; height: 17px; }
+    .ico-moon { display: none; }
+    [data-theme="dark"] .ico-sun { display: none; }
+    [data-theme="dark"] .ico-moon { display: block; }
+
+    /* language switch */
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      height: 38px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface);
+      box-shadow: 0 0 0 1px var(--line-strong);
+    }
+    .lang-toggle button {
+      height: 30px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-3);
+      font-family: var(--font-body);
+      font-size: .74rem;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: .02em;
+      cursor: pointer;
+      transition: background-color .2s ease, color .2s ease;
+    }
+    .lang-toggle button:hover { color: var(--text); }
+    .lang-toggle button.active {
+      background: var(--sand);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--line-strong);
+    }
+
+    /* ---------- header ---------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(1.1);
+      backdrop-filter: blur(14px) saturate(1.1);
+      border-bottom: 1px solid transparent;
+      transition: border-color .3s ease, background-color .4s ease;
+    }
+    .site-header.scrolled { border-bottom-color: var(--line-strong); }
+
+    .nav {
+      max-width: var(--max);
+      margin: 0 auto;
+      height: 68px;
+      padding: 0 var(--pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #faf9f5;
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .brand-mark svg { width: 17px; height: 21px; transition: transform .65s var(--ease); }
+    .brand:hover .brand-mark svg { transform: rotate(180deg); }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+    .brand-text strong {
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      font-weight: 500;
+      letter-spacing: -.01em;
+      color: var(--text);
+    }
+    .brand-text small {
+      margin-top: 4px;
+      font-family: var(--font-body);
+      font-size: .68rem;
+      font-weight: 400;
+      letter-spacing: .04em;
+      color: var(--text-3);
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a {
+      position: relative;
+      font-family: var(--font-body);
+      font-size: .9rem;
+      font-weight: 400;
+      color: var(--text-2);
+      transition: color .2s ease;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 1px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform .32s var(--ease);
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+    .nav-links a.active { font-weight: 500; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* ---------- hero ---------- */
+    .hero {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: clamp(64px, 9vw, 112px) var(--pad) 0;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 28px;
+      padding: 7px 15px 7px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      background: var(--surface);
+      color: var(--charcoal);
+      font-family: var(--font-body);
+      font-size: .78rem;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: .01em;
+    }
+    .hero-badge .dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .hero h1 {
+      max-width: 15em;
+      margin: 0 auto 24px;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2.55rem, 5.4vw, 4rem);
+      line-height: 1.1;
+      letter-spacing: -.018em;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .hero-lead {
+      max-width: 41em;
+      margin: 0 auto 32px;
+      color: var(--text-2);
+      font-size: clamp(1rem, 1.45vw, 1.25rem);
+      font-weight: 400;
+      line-height: 1.6;
+      text-wrap: pretty;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 48px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 0;
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .hero-stats > div {
+      padding: 0 12px;
+      border-left: 1px solid var(--line-strong);
+    }
+    .hero-stats > div:first-child { border-left: 0; }
+    .hero-stats strong {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(1.8rem, 3vw, 2.25rem);
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .hero-stats > div > span {
+      display: block;
+      margin-top: 6px;
+      font-family: var(--font-body);
+      font-size: .84rem;
+      font-weight: 400;
+      color: var(--text-3);
+    }
+
+    /* hero illustration card — organic, hand-drawn feeling */
+    .hero-art {
+      max-width: var(--max);
+      margin: clamp(40px, 5vw, 60px) auto 0;
+      padding: 0 var(--pad);
+    }
+    .art-card {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 420px;
+      padding: 44px 24px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 32px;
+      background: var(--surface);
+      box-shadow: var(--shadow-whisper);
+    }
+    .art-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--line-strong) 1px, transparent 1.3px);
+      background-size: 24px 24px;
+      opacity: .8;
+      -webkit-mask-image: radial-gradient(ellipse 60% 76% at 50% 50%, #000 16%, transparent 80%);
+      mask-image: radial-gradient(ellipse 60% 76% at 50% 50%, #000 16%, transparent 80%);
+      pointer-events: none;
+    }
+    .art-blob {
+      position: absolute;
+      width: 390px;
+      height: 380px;
+      border-radius: 46% 54% 55% 45% / 48% 42% 58% 52%;
+      background: var(--accent-soft);
+      transform: rotate(-8deg);
+      pointer-events: none;
+      animation: blobMorph 12s ease-in-out infinite alternate;
+      will-change: border-radius, transform;
+    }
+    .emblem {
+      position: relative;
+      width: min(340px, 70vw);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+    }
+    .emblem .star {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      color: var(--accent);
+      animation: spin 75s linear infinite;
+    }
+    .emblem .pulse {
+      position: absolute;
+      z-index: 1;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      animation: pulseRing 3.6s ease-out infinite;
+    }
+    .emblem .pulse.p2 { animation-delay: 1.8s; }
+    .emblem .disc {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      box-shadow: var(--shadow-whisper);
+      animation: discFloat 6.5s ease-in-out infinite;
+    }
+    .emblem .disc svg { width: 44px; height: 58px; }
+    .emblem .disc::after {
+      content: '';
+      position: absolute;
+      right: 23px;
+      bottom: 25px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .art-pill {
+      position: absolute;
+      z-index: 3;
+      will-change: transform;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      background: var(--surface-2);
+      color: var(--charcoal);
+      font-family: var(--font-body);
+      font-size: .8rem;
+      font-weight: 400;
+      line-height: 1.4;
+      box-shadow: var(--shadow-whisper);
+    }
+    .art-pill::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .pill-tl { top: 36px; left: 40px; }
+    .pill-tr { top: 64px; right: 46px; }
+    .pill-bl { bottom: 48px; left: 50px; }
+    .pill-br { bottom: 70px; right: 40px; }
+    .art-caption {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-body);
+      font-size: .64rem;
+      font-weight: 400;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+
+    /* ---------- sections ---------- */
+    .section {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: clamp(80px, 9vw, 120px) var(--pad) 0;
+    }
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: clamp(24px, 4vw, 56px);
+      margin-bottom: clamp(36px, 4vw, 48px);
+    }
+    .sec-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-family: var(--font-body);
+      font-size: .7rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .sec-eyebrow::before {
+      content: '';
+      width: 20px;
+      height: 1px;
+      background: var(--accent);
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2rem, 3.7vw, 3.1rem);
+      line-height: 1.2;
+      letter-spacing: -.018em;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .sec-head h2 em { font-style: italic; color: var(--accent); }
+    .sec-intro {
+      max-width: 24em;
+      margin: 0 0 6px;
+      color: var(--text-2);
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    /* ---------- about ---------- */
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+      gap: clamp(32px, 5vw, 64px);
+      align-items: start;
+    }
+    .about-copy p {
+      margin: 0 0 18px;
+      color: var(--text-2);
+      font-size: 1.06rem;
+      line-height: 1.8;
+      text-align: justify;
+    }
+    .about-copy p strong { color: var(--text); font-weight: 500; }
+    .pull-quote {
+      margin: 28px 0 0;
+      padding: 22px 24px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      background: var(--surface);
+      font-family: var(--font-display);
+      font-size: 1.28rem;
+      font-weight: 500;
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .pull-quote cite {
+      display: block;
+      margin-top: 8px;
+      font-family: var(--font-body);
+      font-size: .82rem;
+      font-style: normal;
+      font-weight: 400;
+      color: var(--text-3);
+    }
+
+    .pillars { display: grid; gap: 14px; }
+    .pillar {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 22px 24px;
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      background: var(--surface);
+      transition: border-color .25s ease, box-shadow .25s ease, transform .25s var(--ease);
+    }
+    .pillar:hover {
+      transform: translateY(-2px);
+      border-color: var(--ring);
+      box-shadow: var(--shadow-ring), var(--shadow-whisper);
+    }
+    .pillar-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .pillar-icon svg { width: 21px; height: 21px; }
+    .pillar h3 {
+      margin: 1px 0 4px;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .pillar p { margin: 0; font-size: .94rem; line-height: 1.6; color: var(--text-2); }
+
+    /* ---------- directions ---------- */
+    .dir-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .dir-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 26px 26px 24px;
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      background: var(--surface);
+      transition: transform .3s var(--ease), border-color .3s ease, box-shadow .3s ease;
+    }
+    .dir-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--tint);
+      box-shadow: var(--shadow-ring), var(--shadow-whisper);
+    }
+    .dir-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .dir-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      border-radius: 10px;
+      background: var(--tint-soft);
+      color: var(--tint);
+      transition: transform .35s var(--ease);
+    }
+    .dir-icon svg { width: 25px; height: 25px; }
+    .dir-card:hover .dir-icon { transform: scale(1.05) rotate(-3deg); }
+    .dir-no {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: .96rem;
+      font-weight: 400;
+      color: var(--text-3);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .dir-card h3 {
+      margin: 0 0 3px;
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -.012em;
+      color: var(--text);
+    }
+    .dir-en {
+      font-family: var(--font-body);
+      font-size: .68rem;
+      font-weight: 400;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+    .dir-desc {
+      flex: 1 1 auto;
+      margin: 13px 0 18px;
+      font-size: .95rem;
+      line-height: 1.65;
+      color: var(--text-2);
+      text-wrap: pretty;
+    }
+    .dir-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dir-tags > span {
+      padding: 4px 11px;
+      border-radius: 24px;
+      background: var(--chip);
+      font-family: var(--font-body);
+      font-size: .78rem;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--charcoal);
+    }
+
+    /* muted, warm-only accents (terracotta, ochre, sage, clay) */
+    .tint-web { --tint: #c96442; --tint-soft: #f7e8e1; }
+    .tint-rev { --tint: #a3773f; --tint-soft: #f5eee0; }
+    .tint-pwn { --tint: #74835f; --tint-soft: #eaefe2; }
+    .tint-crypto { --tint: #b06b4b; --tint-soft: #f6eae3; }
+    .tint-misc { --tint: #96704a; --tint-soft: #f2ebe2; }
+    .tint-ai { --tint: #84814f; --tint-soft: #f1f0e0; }
+    [data-theme="dark"] .tint-web { --tint: #e08a6b; --tint-soft: rgba(224, 138, 107, .15); }
+    [data-theme="dark"] .tint-rev { --tint: #d2ad73; --tint-soft: rgba(210, 173, 115, .14); }
+    [data-theme="dark"] .tint-pwn { --tint: #a6b992; --tint-soft: rgba(166, 185, 146, .14); }
+    [data-theme="dark"] .tint-crypto { --tint: #e0a07f; --tint-soft: rgba(224, 160, 127, .14); }
+    [data-theme="dark"] .tint-misc { --tint: #cfaa80; --tint-soft: rgba(207, 170, 128, .14); }
+    [data-theme="dark"] .tint-ai { --tint: #c7c389; --tint-soft: rgba(199, 195, 137, .14); }
+
+    .dir-extra {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px 10px;
+      margin-top: 24px;
+    }
+    .extra-pill {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 8px 15px;
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      background: var(--surface);
+      font-family: var(--font-body);
+      font-size: .82rem;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+    .extra-pill b { font-weight: 500; color: var(--text); margin-right: 1px; }
+    .extra-pill em { font-style: normal; font-size: .74rem; color: var(--accent); }
+    .dir-link { margin: 26px 0 0; text-align: center; }
+    .dir-link a {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      font-family: var(--font-body);
+      font-size: .9rem;
+      font-weight: 500;
+      color: var(--accent);
+      transition: gap .3s var(--ease), border-color .3s ease;
+    }
+    .dir-link a:hover { gap: 12px; border-color: var(--accent); }
+
+    /* ---------- method ---------- */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(26px, 4vw, 48px);
+      margin: 0 0 40px;
+      padding: 0;
+      list-style: none;
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      padding: 24px 0;
+      border-top: 1px solid var(--line-strong);
+    }
+    .step-no {
+      flex: 0 0 auto;
+      min-width: 34px;
+      padding-top: 3px;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.3rem;
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--accent);
+    }
+    .step h3 {
+      margin: 0 0 5px;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .step p { margin: 0; font-size: .94rem; line-height: 1.65; color: var(--text-2); }
+    .step code {
+      font-family: var(--font-mono);
+      font-size: .86em;
+      white-space: nowrap;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--chip);
+      color: var(--accent);
+    }
+
+    .method-notes {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    .quote-card {
+      margin: 0;
+      padding: 28px 30px 26px;
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow-whisper);
+    }
+    .quote-card blockquote {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.24rem;
+      font-weight: 500;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    .quote-card figcaption {
+      margin-top: 12px;
+      font-family: var(--font-body);
+      font-size: .82rem;
+      color: var(--text-3);
+    }
+    .warn-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      padding: 26px 26px 24px;
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+      border-radius: 16px;
+      background: var(--accent-soft);
+    }
+    .warn-icon {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .warn-card h4 {
+      margin: 2px 0 6px;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .warn-card p { margin: 0; font-size: .94rem; line-height: 1.65; color: var(--text-2); }
+
+    /* ---------- resources ---------- */
+    .res-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+    .res-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      transition: transform .25s var(--ease), border-color .25s ease, box-shadow .25s ease;
+    }
+    .res-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ring);
+      box-shadow: var(--shadow-ring), var(--shadow-whisper);
+    }
+    .res-mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+      border-radius: 10px;
+      background: var(--chip);
+      color: var(--charcoal);
+      transition: background-color .25s ease, color .25s ease;
+    }
+    .res-card:hover .res-mark { background: var(--accent-soft); color: var(--accent); }
+    .res-mark svg { width: 20px; height: 20px; }
+    .res-body { min-width: 0; flex: 1 1 auto; }
+    .res-body h3 {
+      margin: 0 0 1px;
+      font-family: var(--font-display);
+      font-size: 1.16rem;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .res-body p { margin: 0; font-size: .86rem; line-height: 1.55; color: var(--text-2); }
+    .res-arrow {
+      flex: 0 0 auto;
+      margin-left: 4px;
+      font-family: var(--font-body);
+      font-size: .95rem;
+      color: var(--text-3);
+      transition: transform .25s var(--ease), color .25s ease;
+    }
+    .res-card:hover .res-arrow { transform: translate(2px, -2px); color: var(--accent); }
+
+    /* ---------- full-width dark band (chapter-like alternation) ---------- */
+    .dark-band {
+      margin-top: clamp(80px, 9vw, 120px);
+      background: #141413;
+      color: #faf9f5;
+      border-top: 1px solid #30302e;
+      border-bottom: 1px solid #30302e;
+      transition: background-color .4s ease;
+    }
+    [data-theme="dark"] .dark-band { background: #30302e; }
+    .dark-band-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: clamp(64px, 8vw, 100px) var(--pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .dark-band-inner > div { position: relative; min-width: 0; }
+    .dark-kicker {
+      display: block;
+      margin-bottom: 12px;
+      font-family: var(--font-body);
+      font-size: .7rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #d97757;
+    }
+    .dark-band h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2rem, 3.4vw, 3.1rem);
+      line-height: 1.2;
+      letter-spacing: -.015em;
+      color: #faf9f5;
+    }
+    .dark-band p {
+      max-width: 44em;
+      margin: 0;
+      font-size: 1.06rem;
+      line-height: 1.6;
+      color: #b0aea5;
+    }
+    .dark-band .btn { flex: 0 0 auto; }
+
+    /* ---------- footer ---------- */
+    .footer {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 32px var(--pad) 48px;
+    }
+    .foot-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px 24px;
+    }
+    .foot-brand { display: flex; align-items: center; gap: 10px; }
+    .foot-brand .brand-mark { width: 30px; height: 30px; border-radius: 8px; }
+    .foot-brand .brand-mark svg { width: 14px; height: 18px; }
+    .foot-brand strong {
+      font-family: var(--font-display);
+      font-size: 1.16rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .foot-brand .foot-tagline { font-size: .84rem; color: var(--text-3); margin-left: 2px; }
+    .foot-links { display: flex; align-items: center; gap: 24px; font-size: .88rem; color: var(--text-2); }
+    .foot-links a { transition: color .2s ease; }
+    .foot-links a:hover { color: var(--text); }
+    .foot-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line-strong);
+      font-family: var(--font-body);
+      font-size: .82rem;
+      color: var(--text-3);
+    }
+    .foot-meta a { transition: color .2s ease; }
+    .foot-meta a:hover { color: var(--text); }
+    .foot-note {
+      max-width: 62em;
+      margin: 14px 0 0;
+      font-family: var(--font-body);
+      font-size: .78rem;
+      line-height: 1.6;
+      color: var(--text-3);
+    }
+
+    /* ---------- marquee ticker ---------- */
+    .ticker {
+      margin-top: clamp(64px, 8vw, 96px);
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line-strong);
+      background: var(--surface);
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 42s linear infinite;
+      will-change: transform;
+    }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    .ticker-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 15px 12px;
+      white-space: nowrap;
+      font-family: var(--font-body);
+      font-size: .74rem;
+      font-weight: 500;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: var(--text-2);
+    }
+    .ticker-group i {
+      font-style: normal;
+      font-size: .62rem;
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* ---------- interactive spotlight & 3D tilt ---------- */
+    [data-spot] { position: relative; }
+    [data-spot]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(201, 100, 66, .12), transparent 64%);
+      opacity: 0;
+      transition: opacity .35s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+    [data-spot]:hover::after { opacity: 1; }
+    [data-theme="dark"] [data-spot]::after {
+      background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(217, 119, 87, .17), transparent 64%);
+    }
+    [data-tilt] {
+      --rx: 0deg;
+      --ry: 0deg;
+      --lift: 0px;
+      transform: perspective(950px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
+      transition: transform .22s ease-out, border-color .28s ease, box-shadow .28s ease;
+      will-change: transform;
+    }
+    [data-tilt]:hover { --lift: -4px; }
+    [data-tilt].tilt-reset { transition: transform .55s var(--ease), border-color .28s ease, box-shadow .28s ease; }
+    .art-card[data-tilt]:hover { --lift: -2px; }
+    .dir-card[data-tilt]:hover,
+    .pillar[data-tilt]:hover,
+    .res-card[data-tilt]:hover,
+    .art-card[data-tilt]:hover {
+      transform: perspective(950px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, -4px));
+    }
+
+    /* ---------- floating sparks in the hero card ---------- */
+    .spark {
+      position: absolute;
+      z-index: 4;
+      width: 11px;
+      height: 11px;
+      background: var(--accent);
+      clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+      opacity: .55;
+      pointer-events: none;
+      animation: sparkFloat 5.5s ease-in-out infinite;
+    }
+    .spark-a { top: 24%; left: 26%; animation-delay: -1s; }
+    .spark-b { top: 30%; right: 23%; width: 8px; height: 8px; background: var(--sage); animation-delay: -2.6s; animation-duration: 6.5s; }
+    .spark-c { bottom: 22%; right: 29%; width: 6px; height: 6px; animation-delay: -3.8s; animation-duration: 5s; }
+    .spark-d { bottom: 28%; left: 22%; width: 7px; height: 7px; background: var(--sage); animation-delay: -2s; animation-duration: 7s; }
+
+    /* ---------- back to top ---------- */
+    .to-top {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 80;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 0 0 1px var(--ring), 0 8px 24px rgba(0, 0, 0, .1);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(16px) scale(.88);
+      pointer-events: none;
+      transition: opacity .35s ease, transform .4s var(--ease), background-color .25s ease, box-shadow .25s ease;
+    }
+    .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+    .to-top:hover { background: var(--sand); box-shadow: 0 0 0 1px var(--ring-deep), 0 10px 26px rgba(0, 0, 0, .14); }
+    .to-top svg { width: 18px; height: 18px; }
+
+    /* ---------- eyebrow line growth ---------- */
+    .js .sec-eyebrow::before { transform: scaleX(0); transform-origin: left center; transition: transform .7s var(--ease) .08s; }
+    .js .sec-head.in .sec-eyebrow::before { transform: scaleX(1); }
+
+    /* ---------- micro interactions ---------- */
+    .step-no { display: inline-block; transition: transform .35s var(--ease), color .3s ease; }
+    .step:hover .step-no { transform: translateX(4px) rotate(-5deg); }
+    .res-card:hover .res-mark svg { animation: wiggle .55s var(--ease); }
+    .pillar:hover .pillar-icon svg { animation: wiggle .55s var(--ease); }
+    .art-pill { animation: pillBob 6s ease-in-out infinite; }
+    .pill-tr { animation-delay: -2.2s; }
+    .pill-bl { animation-delay: -4.1s; }
+    .pill-br { animation-delay: -1.2s; }
+    .dir-card:hover .dir-tags > span { animation: tagPop .4s var(--ease) both; }
+    .dir-card:hover .dir-tags > span:nth-child(2) { animation-delay: .04s; }
+    .dir-card:hover .dir-tags > span:nth-child(3) { animation-delay: .08s; }
+    .dir-card:hover .dir-tags > span:nth-child(4) { animation-delay: .12s; }
+    .dir-card:hover .dir-tags > span:nth-child(5) { animation-delay: .16s; }
+
+    /* ---------- theme switch circular reveal ---------- */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(root) { z-index: 1; }
+    ::view-transition-new(root) {
+      z-index: 2;
+      animation: vtReveal .62s cubic-bezier(.4, 0, .2, 1) both;
+    }
+
+    /* ---------- keyframes ---------- */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(30px); filter: blur(7px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes heroTitleIn {
+      0% { opacity: 0; transform: translateY(38px) scale(.96); filter: blur(10px); clip-path: inset(0 0 30% 0); }
+      60% { opacity: 1; filter: blur(0); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); clip-path: inset(0 0 0 0); }
+    }
+    @keyframes cardIn {
+      0% { opacity: 0; transform: translateY(42px) scale(.94); filter: blur(8px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes preMark {
+      from { transform: translateY(0) rotate(-6deg) scale(1); }
+      to { transform: translateY(-6px) rotate(6deg) scale(1.04); }
+    }
+    @keyframes preWord {
+      0% { opacity: 0; transform: translateY(10px); letter-spacing: .18em; }
+      100% { opacity: 1; transform: translateY(0); letter-spacing: .01em; }
+    }
+    @keyframes preLine {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @keyframes blobMorph {
+      0% { border-radius: 46% 54% 55% 45% / 48% 42% 58% 52%; transform: rotate(-8deg) scale(1); }
+      50% { border-radius: 55% 45% 42% 58% / 54% 50% 50% 46%; transform: rotate(5deg) scale(1.05); }
+      100% { border-radius: 48% 52% 58% 42% / 44% 56% 44% 56%; transform: rotate(12deg) scale(1.02); }
+    }
+    @keyframes discFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(.72); opacity: .5; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    @keyframes sparkFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(.9); opacity: .35; }
+      50% { transform: translateY(-12px) rotate(45deg) scale(1.15); opacity: .85; }
+    }
+    @keyframes pillBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes wiggle {
+      0% { transform: rotate(0deg) scale(1); }
+      35% { transform: rotate(-10deg) scale(1.1); }
+      70% { transform: rotate(7deg) scale(1.04); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    @keyframes tagPop {
+      0% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.05); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes vtReveal {
+      from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); }
+      to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%)); }
+    }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 1020px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .pillar { flex-direction: column; gap: 13px; }
+    }
+    @media (max-width: 920px) {
+      .nav-links { display: none; }
+      .sec-head { flex-direction: column; align-items: flex-start; gap: 14px; }
+      .sec-intro { max-width: 34em; margin: 0; }
+      .dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .method-notes { grid-template-columns: 1fr; }
+      .dark-band-inner { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 720px) {
+      .art-card { min-height: 350px; padding: 32px 16px; }
+      .emblem { width: min(276px, 68vw); }
+      .art-blob { width: 310px; height: 300px; }
+      .art-pill { display: none; }
+      .art-caption { bottom: 18px; letter-spacing: .14em; font-size: .58rem; }
+      .pillars { grid-template-columns: 1fr; }
+      .pillar { flex-direction: row; }
+      .steps { grid-template-columns: 1fr; }
+      .res-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      body { font-size: 15.5px; }
+      .nav { height: 62px; gap: 10px; }
+      .nav-cta { display: none; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 9px; }
+      .brand-text strong { font-size: 1.28rem; }
+      .hero { padding-top: 44px; }
+      .hero-badge { font-size: .69rem; padding: 6px 13px 6px 10px; margin-bottom: 22px; }
+      .hero h1 { margin-bottom: 18px; }
+      .hero-lead { text-align: left; }
+      .hero-actions { margin-bottom: 36px; gap: 8px; }
+      .hero-actions .btn { padding: 11px 15px; font-size: .86rem; }
+      .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; padding: 20px 0; }
+      .hero-stats > div:nth-child(3) { border-left: 0; }
+      .art-card { min-height: 320px; border-radius: 24px; }
+      .emblem { width: min(248px, 68vw); }
+      .emblem .disc { width: 98px; height: 98px; }
+      .emblem .disc svg { width: 36px; height: 48px; }
+      .dir-grid { grid-template-columns: 1fr; }
+      .extra-pill { width: 100%; justify-content: center; text-align: center; }
+      .dark-band-inner { padding-top: 56px; padding-bottom: 56px; }
+      .dark-band .btn { width: 100%; }
+      .foot-main { align-items: flex-start; flex-direction: column; }
+      .foot-meta { flex-direction: column; }
+      .step { gap: 14px; }
+      .lang-toggle button { padding: 0 7px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0ms !important;
+      }
+      .js [data-reveal] { opacity: 1; transform: none; filter: none; }
+      .js .hero-badge, .js .hero h1, .js .hero-lead, .js .hero-actions, .js .hero-stats, .js .hero-art .art-card {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        animation: none !important;
+      }
+      .js .preloader { display: none !important; }
+      .ticker-track { animation: none; }
+      .art-blob, .emblem .disc, .art-pill, .spark, .emblem .pulse { animation: none !important; }
+      [data-tilt] { transform: none !important; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="skip" href="#main">跳到正文</a>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <!-- ================= PAGE LOAD CURTAIN ================= -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <span class="preloader-mark">
+        <svg viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 3.5h15M4.5 28.5h15" stroke-width="2.1"/>
+          <path d="M6.8 3.5c0 7 4.7 9.2 5.2 12.5.5-3.3 5.2-5.5 5.2-12.5M6.8 28.5c0-7 4.7-9.2 5.2-12.5.5 3.3 5.2 5.5 5.2 12.5" stroke-width="1.9"/>
+          <path d="M9.1 26.8h5.8c-.7-1.9-2.3-3-2.9-3.7-.6.7-2.2 1.8-2.9 3.7Z" fill="currentColor" stroke="none" opacity=".85"/>
+        </svg>
+      </span>
+      <span class="preloader-word">SLsec</span>
+      <span class="preloader-line"><i></i></span>
+    </div>
+  </div>
+
+  <!-- ================= SVG sprite ================= -->
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-hourglass" viewBox="0 0 24 32">
+      <path d="M4.5 3.5h15M4.5 28.5h15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M6.8 3.5c0 7 4.7 9.2 5.2 12.5.5-3.3 5.2-5.5 5.2-12.5M6.8 28.5c0-7 4.7-9.2 5.2-12.5.5 3.3 5.2 5.5 5.2 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 17.5v6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+      <path d="M9.1 26.8h5.8c-.7-1.9-2.3-3-2.9-3.7-.6.7-2.2 1.8-2.9 3.7Z" fill="currentColor" opacity=".85"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 1.8c.9 5.9 4.3 9.3 10.2 10.2-5.9.9-9.3 4.3-10.2 10.2C11.1 16.3 7.7 12.9 1.8 12 7.7 11.1 11.1 7.7 12 1.8Z" fill="currentColor"/>
+    </symbol>
+  </svg>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header" id="siteHeader">
+    <nav class="nav" aria-label="主导航">
+      <a class="brand" href="#top" aria-label="SLsec 网络安全实验室 · 回到顶部" data-en-aria="SLsec Cyber Security Lab · Back to top">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#i-hourglass"></use></svg></span>
+        <span class="brand-text">
+          <strong>SLsec</strong>
+          <small><span class="t-zh">网络安全实验室</span><span class="t-en" lang="en">Cyber Security Lab</span></small>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#about" data-nav="about"><span class="t-zh">关于</span><span class="t-en" lang="en">About</span></a>
+        <a href="#directions" data-nav="directions"><span class="t-zh">六域</span><span class="t-en" lang="en">Tracks</span></a>
+        <a href="#method" data-nav="method"><span class="t-zh">心法</span><span class="t-en" lang="en">Method</span></a>
+        <a href="#resources" data-nav="resources"><span class="t-zh">典藏</span><span class="t-en" lang="en">Resources</span></a>
+      </div>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="语言切换 / Language">
+          <button type="button" data-lang-btn="zh" class="active" aria-pressed="true" aria-label="中文">中</button>
+          <button type="button" data-lang-btn="en" aria-pressed="false" aria-label="English">EN</button>
+        </div>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="切换到深色模式" aria-pressed="false">
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>
+          </svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/>
+          </svg>
+        </button>
+        <a class="btn btn-primary btn-sm nav-cta" href="https://slsec.top" target="_blank" rel="noopener noreferrer">
+          <span class="t-zh">在线手册</span><span class="t-en" lang="en">Handbook</span> <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="top">
+      <div class="hero-badge">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="t-zh">平顶山学院信息工程学院 · SLsec 网络安全实验室</span>
+        <span class="t-en" lang="en">School of Information Engineering, Pingdingshan University · SLsec Cyber Security Lab</span>
+      </div>
+      <h1>
+        <span class="t-zh">把好奇心，<br>磨成<em>一把剑</em>。</span>
+        <span class="t-en" lang="en">Turn curiosity<br>into a <em>sharp blade</em>.</span>
+      </h1>
+      <p class="hero-lead">
+        <span class="t-zh">SLsec 是平顶山学院信息工程学院的网络安全兴趣小组，专注于 CTF 竞赛训练、漏洞研究与安全工具开发。我们相信最好的防守始于亲手攻破——以赛促学，砺剑护盾，攻防兼备。</span>
+        <span class="t-en" lang="en">SLsec is the cyber security interest group at the School of Information Engineering, Pingdingshan University. We focus on CTF training, vulnerability research and security tooling. We believe the best defense begins with breaking things yourself — learn by competing, sharpen the blade, guard the shield.</span>
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#directions">
+          <span class="t-zh">翻开手册</span><span class="t-en" lang="en">Explore the Handbook</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </a>
+        <a class="btn btn-outline" href="https://slsec.top" target="_blank" rel="noopener noreferrer">
+          <span class="t-zh">访问 slsec.top</span><span class="t-en" lang="en">Visit slsec.top</span> <span aria-hidden="true">↗</span>
+        </a>
+        <a class="icon-btn" href="https://github.com/SLsec" target="_blank" rel="noopener noreferrer" aria-label="SLsec 的 GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.4 11.4 0 0 0 12 .6Z"/></svg>
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div><strong data-count="9">9</strong><span><span class="t-zh">大章节</span><span class="t-en" lang="en">Chapters</span></span></div>
+        <div><strong data-count="62">62</strong><span><span class="t-zh">篇原创手册</span><span class="t-en" lang="en">Original Guides</span></span></div>
+        <div><strong data-count="6">6</strong><span><span class="t-zh">大 CTF 方向</span><span class="t-en" lang="en">CTF Tracks</span></span></div>
+        <div><strong>∞</strong><span><span class="t-zh">好奇心</span><span class="t-en" lang="en">Curiosity</span></span></div>
+      </div>
+    </section>
+
+    <div class="hero-art">
+      <div class="art-card" data-tilt="3" data-spot>
+        <span class="art-grid" aria-hidden="true"></span>
+        <span class="art-blob" aria-hidden="true"></span>
+        <span class="spark spark-a" aria-hidden="true"></span>
+        <span class="spark spark-b" aria-hidden="true"></span>
+        <span class="spark spark-c" aria-hidden="true"></span>
+        <span class="spark spark-d" aria-hidden="true"></span>
+
+        <div class="emblem" role="img" aria-label="SLsec 徽记：星芒中的沙漏" data-en-aria="SLsec emblem: an hourglass in a hand-drawn starburst">
+          <span class="pulse p1" aria-hidden="true"></span>
+          <span class="pulse p2" aria-hidden="true"></span>
+          <svg class="star" viewBox="0 0 300 300" aria-hidden="true">
+            <defs>
+              <filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/>
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+            </defs>
+            <g filter="url(#rough)" fill="none" stroke="currentColor" stroke-width="12.5" stroke-linecap="round" transform="translate(150 150)">
+              <line x1="0" y1="-72" x2="0" y2="-124"/>
+              <line x1="0" y1="-72" x2="0" y2="-136" transform="rotate(28)"/>
+              <line x1="0" y1="-72" x2="0" y2="-117" transform="rotate(57)"/>
+              <line x1="0" y1="-72" x2="0" y2="-134" transform="rotate(89)"/>
+              <line x1="0" y1="-72" x2="0" y2="-121" transform="rotate(120)"/>
+              <line x1="0" y1="-72" x2="0" y2="-132" transform="rotate(150)"/>
+              <line x1="0" y1="-72" x2="0" y2="-125" transform="rotate(182)"/>
+              <line x1="0" y1="-72" x2="0" y2="-135" transform="rotate(213)"/>
+              <line x1="0" y1="-72" x2="0" y2="-120" transform="rotate(243)"/>
+              <line x1="0" y1="-72" x2="0" y2="-134" transform="rotate(274)"/>
+              <line x1="0" y1="-72" x2="0" y2="-123" transform="rotate(304)"/>
+              <line x1="0" y1="-72" x2="0" y2="-131" transform="rotate(334)"/>
+            </g>
+            <!-- small hand-drawn sprig in muted green -->
+            <g filter="url(#rough)" transform="translate(58 214)" fill="none" stroke="var(--sage)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M0 26C8 16 14 8 18 -4"/>
+              <path d="M8 15C1 14-4 10-6 3c7 1 12 5 14 12Z" fill="var(--sage)" stroke="none" opacity=".85"/>
+              <path d="M13 6c7-1 11-5 13-12-7 2-11 6-13 12Z" fill="var(--sage)" stroke="none" opacity=".85"/>
+            </g>
+            <g filter="url(#rough)" transform="translate(238 82)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
+              <path d="M0 8V-6M0 1l-5-5M0 4l5-5"/>
+            </g>
+          </svg>
+          <div class="disc">
+            <svg aria-hidden="true"><use href="#i-hourglass"></use></svg>
+          </div>
+        </div>
+
+        <span class="art-pill pill-tl"><span class="t-zh">CTF 竞赛训练</span><span class="t-en" lang="en">CTF Training</span></span>
+        <span class="art-pill pill-tr"><span class="t-zh">漏洞研究</span><span class="t-en" lang="en">Vulnerability Research</span></span>
+        <span class="art-pill pill-bl"><span class="t-zh">安全工具开发</span><span class="t-en" lang="en">Security Tooling</span></span>
+        <span class="art-pill pill-br"><span class="t-zh">以赛促学</span><span class="t-en" lang="en">Learn by Competing</span></span>
+        <span class="art-caption">SLsec · Cyber Security Laboratory</span>
+      </div>
+    </div>
+
+    <!-- ================= KEYWORD TICKER ================= -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <span>CTF Training</span><i>✦</i>
+          <span>CTF 竞赛训练</span><i>✦</i>
+          <span>Vulnerability Research</span><i>✦</i>
+          <span>漏洞研究</span><i>✦</i>
+          <span>Security Tooling</span><i>✦</i>
+          <span>安全工具开发</span><i>✦</i>
+          <span>Learn by Competing</span><i>✦</i>
+          <span>以赛促学</span><i>✦</i>
+          <span>Sharpen the Blade</span><i>✦</i>
+          <span>砺剑护盾 · 攻防兼备</span><i>✦</i>
+        </div>
+        <div class="ticker-group">
+          <span>CTF Training</span><i>✦</i>
+          <span>CTF 竞赛训练</span><i>✦</i>
+          <span>Vulnerability Research</span><i>✦</i>
+          <span>漏洞研究</span><i>✦</i>
+          <span>Security Tooling</span><i>✦</i>
+          <span>安全工具开发</span><i>✦</i>
+          <span>Learn by Competing</span><i>✦</i>
+          <span>以赛促学</span><i>✦</i>
+          <span>Sharpen the Blade</span><i>✦</i>
+          <span>砺剑护盾 · 攻防兼备</span><i>✦</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ABOUT ================= -->
+    <section class="section" id="about">
+      <header class="sec-head" data-reveal>
+        <div>
+          <span class="sec-eyebrow"><span class="t-zh">About · 关于实验室</span><span class="t-en" lang="en">About · The Laboratory</span></span>
+          <h2>
+            <span class="t-zh">不是教科书，<br>是<em>走过的路</em>。</span>
+            <span class="t-en" lang="en">Not a textbook —<br><em>a trail we've walked.</em></span>
+          </h2>
+        </div>
+        <p class="sec-intro">
+          <span class="t-zh">一方实验室，一卷未完的手册，和一群把好奇心磨成利剑的人。</span>
+          <span class="t-en" lang="en">One lab, one unfinished handbook, and a group of people who sharpened curiosity into a blade.</span>
+        </p>
+      </header>
+
+      <div class="about-grid">
+        <div class="about-copy">
+          <p data-reveal>
+            <span class="t-zh"><strong>SLsec 网络安全实验室</strong>全称平顶山学院信息工程学院 SLsec 网络安全实验室，是学院的网络安全兴趣小组。实验室专注于 <strong>CTF 竞赛训练、漏洞研究与安全工具开发</strong>，以赛促学，定期组织校内新生赛和技术分享，培养具备实战能力的网络安全人才。</span>
+            <span class="t-en" lang="en"><strong>SLsec Cyber Security Lab</strong>, officially the SLsec Cyber Security Laboratory of the School of Information Engineering at Pingdingshan University, is the school's cyber security interest group. We focus on <strong>CTF training, vulnerability research and security tooling</strong>, learning by competing, regularly hosting campus freshman contests and tech talks, and helping students build hands-on security skills.</span>
+          </p>
+          <p data-reveal style="--i:1">
+            <span class="t-zh">实验室编写的《CTF 入门手册》，是「砺剑护盾」发展型资助育人项目的核心成果之一。它面向完全零基础的同学——哪怕你从未接触过网络安全，只要你有一台电脑、一点好奇心，以及一颗坚忍不拔的心，就能跟着这本手册从零开始，一步步走进 CTF 的世界。</span>
+            <span class="t-en" lang="en">The lab's <em>CTF Starter Handbook</em> is a core outcome of the “Sharpen the Blade, Guard the Shield” developmental education project. It is written for complete beginners — even if you have never touched cyber security, all you need is a computer, a little curiosity and a stubborn heart to follow it step by step into the world of CTF.</span>
+          </p>
+          <blockquote class="pull-quote" data-reveal style="--i:2">
+            <span class="t-zh">“CTF 没有捷径，只有一道题一道题地啃。”</span>
+            <span class="t-en" lang="en">“CTF has no shortcuts — you take it one challenge at a time.”</span>
+            <cite><span class="t-zh">—— SLsec《CTF 入门手册》</span><span class="t-en" lang="en">— SLsec, CTF Starter Handbook</span></cite>
+          </blockquote>
+        </div>
+
+        <div class="pillars">
+          <article class="pillar" data-spot data-tilt="3" data-reveal style="--i:1">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3.2v6.2c0 4.8-3.3 7.9-8 9.4-4.7-1.5-8-4.6-8-9.4V6.2L12 3Z"/><path d="M8.6 12l2.4 2.4 4.4-4.8"/></svg>
+            </span>
+            <div>
+              <h3><span class="t-zh">安全研究</span><span class="t-en" lang="en">Security Research</span></h3>
+              <p><span class="t-zh">专注 CTF 竞赛与网络安全技术研究，在真实的题目中理解漏洞原理。</span><span class="t-en" lang="en">Focused on CTF competitions and security research — understanding vulnerabilities through real challenges.</span></p>
+            </div>
+          </article>
+          <article class="pillar" data-spot data-tilt="3" data-reveal style="--i:2">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C7 4 9.3 4 12 5.7 14.7 4 17 4 20 5.5V19c-3-1.5-5.3-1.5-8 .2-2.7-1.7-5-1.7-8-.2V5.5Z"/><path d="M12 5.7V19M7 9.2h2.3M7 12.4h2.3M14.7 9.2H17M14.7 12.4H17"/></svg>
+            </span>
+            <div>
+              <h3><span class="t-zh">知识共享</span><span class="t-en" lang="en">Knowledge Sharing</span></h3>
+              <p><span class="t-zh">把踩过的坑与走过的弯路系统化整理，降低后来者的学习门槛。</span><span class="t-en" lang="en">Turning the pitfalls and detours we've been through into structured notes, lowering the barrier for those who come after.</span></p>
+            </div>
+          </article>
+          <article class="pillar" data-spot data-tilt="3" data-reveal style="--i:3">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.2 19c.4-3.4 2.6-5.3 5.8-5.3s5.4 1.9 5.8 5.3"/><circle cx="16.8" cy="9.2" r="2.4"/><path d="M15.6 13.8c2.9.2 4.9 1.9 5.3 4.8"/></svg>
+            </span>
+            <div>
+              <h3><span class="t-zh">团队协作</span><span class="t-en" lang="en">Teamwork</span></h3>
+              <p><span class="t-zh">以赛促学，共同成长。CTF 是团队运动，每人专精一两个方向，彼此托付后背。</span><span class="t-en" lang="en">Learning by competing and growing together. CTF is a team sport: each person masters one or two tracks and trusts the others to have their back.</span></p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DIRECTIONS ================= -->
+    <section class="section" id="directions">
+      <header class="sec-head" data-reveal>
+        <div>
+          <span class="sec-eyebrow"><span class="t-zh">Directions · 六域</span><span class="t-en" lang="en">Directions · Six Tracks</span></span>
+          <h2>
+            <span class="t-zh">六大方向，<br><em>选一域扎下去</em>。</span>
+            <span class="t-en" lang="en">Six tracks.<br><em>Pick one and go deep.</em></span>
+          </h2>
+        </div>
+        <p class="sec-intro">
+          <span class="t-zh">每个方向都包含知识点讲解、实操步骤和推荐练习题。不必全部学完再上场——先选一个方向，扎下去。</span>
+          <span class="t-en" lang="en">Every track includes concept notes, hands-on steps and recommended practice. You don't need to finish them all before playing — choose one and dive in.</span>
+        </p>
+      </header>
+
+      <div class="dir-grid">
+        <article class="dir-card tint-web" data-spot data-tilt="4" data-reveal style="--i:0">
+          <div class="dir-top">
+            <span class="dir-icon" aria-hidden="true">
+              <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="22" cy="22" r="15"/>
+                <ellipse cx="22" cy="22" rx="6.5" ry="15"/>
+                <path d="M7 22h30M10.5 14.5h23M10.5 29.5h23"/>
+              </svg>
+            </span>
+            <span class="dir-no"><span class="t-zh">01 · 09 篇</span><span class="t-en" lang="en">01 · 09 guides</span></span>
+          </div>
+          <h3><span class="t-zh">Web 安全</span><span class="t-en" lang="en">Web Security</span></h3>
+          <span class="dir-en">Web Exploitation</span>
+          <p class="dir-desc">
+            <span class="t-zh">网站漏洞挖掘，推荐入门首选。从注入、跨站到反序列化，理解服务端与浏览器之间的信任边界。</span>
+            <span class="t-en" lang="en">Web vulnerability hunting — the friendliest place to start. From injection and XSS to deserialization, learn the trust boundaries between server and browser.</span>
+          </p>
+          <div class="dir-tags">
+            <span><span class="t-zh">SQL 注入</span><span class="t-en" lang="en">SQL Injection</span></span>
+            <span>XSS</span>
+            <span><span class="t-zh">文件上传</span><span class="t-en" lang="en">File Upload</span></span>
+            <span>SSRF</span>
+            <span><span class="t-zh">反序列化</span><span class="t-en" lang="en">Deserialization</span></span>
+          </div>
+        </article>
+
+        <article class="dir-card tint-rev" data-spot data-tilt="4" data-reveal style="--i:1">
+          <div class="dir-top">
+            <span class="dir-icon" aria-hidden="true">
+              <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="22" cy="22" r="7"/>
+                <circle cx="22" cy="22" r="2.2" fill="currentColor" stroke="none"/>
+                <path d="M22 6v5M22 33v5M6 22h5M33 22h5M10.7 10.7l3.5 3.5M29.8 29.8l3.5 3.5M33.3 10.7l-3.5 3.5M14.2 29.8l-3.5 3.5"/>
+                <circle cx="22" cy="22" r="12" stroke-dasharray="4 4" opacity=".45"/>
+              </svg>
+            </span>
+            <span class="dir-no"><span class="t-zh">02 · 10 篇</span><span class="t-en" lang="en">02 · 10 guides</span></span>
+          </div>
+          <h3><span class="t-zh">逆向工程</span><span class="t-en" lang="en">Reverse Engineering</span></h3>
+          <span class="dir-en">Reverse Engineering</span>
+          <p class="dir-desc">
+            <span class="t-zh">分析编译后的程序，还原其逻辑。从汇编基础、PE/ELF 格式，一路走到 Android 与 Windows 逆向。</span>
+            <span class="t-en" lang="en">Analyze compiled programs and recover their logic. From assembly and PE/ELF formats all the way to Android and Windows reversing.</span>
+          </p>
+          <div class="dir-tags">
+            <span><span class="t-zh">汇编基础</span><span class="t-en" lang="en">Assembly Basics</span></span>
+            <span><span class="t-zh">静态分析</span><span class="t-en" lang="en">Static Analysis</span></span>
+            <span><span class="t-zh">动态调试</span><span class="t-en" lang="en">Dynamic Debugging</span></span>
+            <span><span class="t-zh">Android 逆向</span><span class="t-en" lang="en">Android Reversing</span></span>
+          </div>
+        </article>
+
+        <article class="dir-card tint-pwn" data-spot data-tilt="4" data-reveal style="--i:2">
+          <div class="dir-top">
+            <span class="dir-icon" aria-hidden="true">
+              <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="26" height="7" rx="1.5"/>
+                <rect x="9" y="20" width="26" height="7" rx="1.5"/>
+                <rect x="9" y="31" width="26" height="7" rx="1.5"/>
+                <path d="M25 5l-7 13h6l-3 10 10-14h-6l4-9z" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <span class="dir-no"><span class="t-zh">03 · 09 篇</span><span class="t-en" lang="en">03 · 09 guides</span></span>
+          </div>
+          <h3><span class="t-zh">二进制安全</span><span class="t-en" lang="en">Binary Exploitation</span></h3>
+          <span class="dir-en">Binary Exploitation · Pwn</span>
+          <p class="dir-desc">
+            <span class="t-zh">底层漏洞利用，难度较高。从栈溢出、Shellcode 到 ROP 进阶与堆利用的完整修炼路径。</span>
+            <span class="t-en" lang="en">Low-level exploitation — the steeper climb. A complete path from stack overflows and shellcode to advanced ROP and heap exploitation.</span>
+          </p>
+          <div class="dir-tags">
+            <span><span class="t-zh">栈溢出</span><span class="t-en" lang="en">Stack Overflow</span></span>
+            <span>Shellcode</span>
+            <span>ROP</span>
+            <span><span class="t-zh">堆利用</span><span class="t-en" lang="en">Heap Exploitation</span></span>
+          </div>
+        </article>
+
+        <article class="dir-card tint-crypto" data-spot data-tilt="4" data-reveal style="--i:3">
+          <div class="dir-top">
+            <span class="dir-icon" aria-hidden="true">
+              <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="15" cy="15" r="7"/>
+                <circle cx="15" cy="15" r="2" fill="currentColor" stroke="none"/>
+                <path d="M20 20l15 15M27 27l4-4M31 31l4-4"/>
+              </svg>
+            </span>
+            <span class="dir-no"><span class="t-zh">04 · 09 篇</span><span class="t-en" lang="en">04 · 09 guides</span></span>
+          </div>
+          <h3><span class="t-zh">密码学</span><span class="t-en" lang="en">Cryptography</span></h3>
+          <span class="dir-en">Cryptography</span>
+          <p class="dir-desc">
+            <span class="t-zh">破解加密算法，理解数学之美。从古典密码、编码杂项，到 Hash、RSA、AES、椭圆曲线与数论。</span>
+            <span class="t-en" lang="en">Break ciphers and appreciate the math. From classical ciphers and encodings to hashes, RSA, AES, elliptic curves and number theory.</span>
+          </p>
+          <div class="dir-tags">
+            <span><span class="t-zh">古典密码</span><span class="t-en" lang="en">Classical Ciphers</span></span>
+            <span>RSA</span>
+            <span>AES</span>
+            <span><span class="t-zh">椭圆曲线</span><span class="t-en" lang="en">Elliptic Curves</span></span>
+          </div>
+        </article>
+
+        <article class="dir-card tint-misc" data-spot data-tilt="4" data-reveal style="--i:4">
+          <div class="dir-top">
+            <span class="dir-icon" aria-hidden="true">
+              <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 22c8-10 28-10 36 0-8 9-28 9-36 0Z"/>
+                <circle cx="22" cy="22" r="4.5" fill="currentColor" stroke="none"/>
+                <path d="M8 11c9-4 19-4 28 0M22 29v8M22 33c4 4 9 5 14 3"/>
+              </svg>
+            </span>
+            <span class="dir-no"><span class="t-zh">05 · 09 篇</span><span class="t-en" lang="en">05 · 09 guides</span></span>
+          </div>
+          <h3><span class="t-zh">Misc 杂项</span><span class="t-en" lang="en">Miscellaneous</span></h3>
+          <span class="dir-en">Miscellaneous</span>
+          <p class="dir-desc">
+            <span class="t-zh">隐写、取证、流量分析、OSINT 与区块链——CTF 中最考验脑洞与观察力的杂项，往往藏着最巧妙的 flag。</span>
+            <span class="t-en" lang="en">Steganography, forensics, traffic analysis, OSINT and blockchain — the most imaginative corner of CTF, where the cleverest flags hide.</span>
+          </p>
+          <div class="dir-tags">
+            <span><span class="t-zh">隐写术</span><span class="t-en" lang="en">Steganography</span></span>
+            <span><span class="t-zh">取证</span><span class="t-en" lang="en">Forensics</span></span>
+            <span><span class="t-zh">流量分析</span><span class="t-en" lang="en">Traffic Analysis</span></span>
+            <span>OSINT</span>
+          </div>
+        </article>
+
+        <article class="dir-card tint-ai" data-spot data-tilt="4" data-reveal style="--i:5">
+          <div class="dir-top">
+            <span class="dir-icon" aria-hidden="true">
+              <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="12" y="12" width="20" height="20" rx="3"/>
+                <rect x="17" y="17" width="10" height="10" rx="1.5" opacity=".65"/>
+                <path d="M17 7v5M22 7v5M27 7v5M17 32v5M22 32v5M27 32v5M7 17h5M7 22h5M7 27h5M32 17h5M32 22h5M32 27h5"/>
+                <circle cx="22" cy="22" r="2" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <span class="dir-no"><span class="t-zh">06 · 09 篇</span><span class="t-en" lang="en">06 · 09 guides</span></span>
+          </div>
+          <h3><span class="t-zh">AI 安全</span><span class="t-en" lang="en">AI Security</span></h3>
+          <span class="dir-en">AI Security</span>
+          <p class="dir-desc">
+            <span class="t-zh">针对 AI 模型的攻防。Prompt 注入、越狱攻击、对抗样本、数据投毒、联邦学习与 LLM 应用安全。</span>
+            <span class="t-en" lang="en">Offense and defense for AI models. Prompt injection, jailbreaks, adversarial examples, data poisoning, federated learning and LLM application security.</span>
+          </p>
+          <div class="dir-tags">
+            <span><span class="t-zh">Prompt 注入</span><span class="t-en" lang="en">Prompt Injection</span></span>
+            <span><span class="t-zh">越狱攻击</span><span class="t-en" lang="en">Jailbreak Attacks</span></span>
+            <span><span class="t-zh">对抗样本</span><span class="t-en" lang="en">Adversarial Examples</span></span>
+            <span><span class="t-zh">联邦学习</span><span class="t-en" lang="en">Federated Learning</span></span>
+          </div>
+        </article>
+      </div>
+
+      <div class="dir-extra" data-reveal>
+        <div class="extra-pill">
+          <b><span class="t-zh">通用基础</span><span class="t-en" lang="en">Foundations</span></b>
+          <span class="t-zh">CTF 简介 · Linux 环境搭建 · Python 基础</span>
+          <span class="t-en" lang="en">CTF Intro · Linux Setup · Python Basics</span>
+          <em><span class="t-zh">03 篇</span><span class="t-en" lang="en">03 guides</span></em>
+        </div>
+        <div class="extra-pill">
+          <b><span class="t-zh">前言</span><span class="t-en" lang="en">Preface</span></b>
+          <span class="t-zh">关于本手册 · 免责声明 · 学习方法</span>
+          <span class="t-en" lang="en">About · Disclaimer · Learning Method</span>
+          <em><span class="t-zh">03 篇</span><span class="t-en" lang="en">03 guides</span></em>
+        </div>
+        <div class="extra-pill">
+          <b><span class="t-zh">附录</span><span class="t-en" lang="en">Appendix</span></b>
+          <span class="t-zh">工具清单</span>
+          <span class="t-en" lang="en">Tool List</span>
+          <em><span class="t-zh">01 篇</span><span class="t-en" lang="en">01 guide</span></em>
+        </div>
+      </div>
+      <p class="dir-link" data-reveal>
+        <a href="https://slsec.top" target="_blank" rel="noopener noreferrer">
+          <span class="t-zh">翻开完整手册</span><span class="t-en" lang="en">Open the full handbook</span> <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    </section>
+
+    <!-- ================= METHOD ================= -->
+    <section class="section" id="method">
+      <header class="sec-head" data-reveal>
+        <div>
+          <span class="sec-eyebrow"><span class="t-zh">Method · 学徒心法</span><span class="t-en" lang="en">Method · The Apprentice's Path</span></span>
+          <h2>
+            <span class="t-zh">遇事六步，<br><em>先自己试试</em>。</span>
+            <span class="t-en" lang="en">Six steps when stuck —<br><em>try it yourself first.</em></span>
+          </h2>
+        </div>
+        <p class="sec-intro">
+          <span class="t-zh">不要让 AI 和视频教程代替你思考。按顺序尝试下面六步，能在哪一步解决，就在哪一步停下。</span>
+          <span class="t-en" lang="en">Don't let AI or video tutorials think for you. Try these six steps in order, and stop at whichever one solves your problem.</span>
+        </p>
+      </header>
+
+      <ol class="steps">
+        <li class="step" data-reveal style="--i:0">
+          <span class="step-no" aria-hidden="true">01</span>
+          <div>
+            <h3><span class="t-zh">看报错信息</span><span class="t-en" lang="en">Read the error message</span></h3>
+            <p>
+              <span class="t-zh">很多报错信息直接告诉你怎么修。比如 <code>SyntaxError: expected ':'</code> 就是在提醒你漏了一个冒号。先把报错读完再说。</span>
+              <span class="t-en" lang="en">Many error messages tell you how to fix the problem. <code>SyntaxError: expected ':'</code> means you forgot a colon. Finish reading the error before anything else.</span>
+            </p>
+          </div>
+        </li>
+        <li class="step" data-reveal style="--i:1">
+          <span class="step-no" aria-hidden="true">02</span>
+          <div>
+            <h3><span class="t-zh">科学地问 AI</span><span class="t-en" lang="en">Ask AI wisely</span></h3>
+            <p>
+              <span class="t-zh">AI 可以用，但要科学地用。把报错或问题描述清楚；AI 的回答仅供参考，遇到冷门工具或新版本时，它可能给出过时甚至错误的信息。</span>
+              <span class="t-en" lang="en">AI is fine to use — just use it wisely. Describe the error or problem clearly. Treat its answer as a reference only; for niche tools or new versions it can be outdated or simply wrong.</span>
+            </p>
+          </div>
+        </li>
+        <li class="step" data-reveal style="--i:2">
+          <span class="step-no" aria-hidden="true">03</span>
+          <div>
+            <h3><span class="t-zh">上网搜索</span><span class="t-en" lang="en">Search the web</span></h3>
+            <p>
+              <span class="t-zh">推荐用必应而不是百度，广告少很多。搜索时提炼关键词，比如「Kali Linux 引导修复」，而不是「我的 Kali 启动不了怎么办」。</span>
+              <span class="t-en" lang="en">Prefer Bing over Baidu — far fewer ads. Search with sharp keywords, like “Kali Linux boot repair” instead of “my Kali won't start”.</span>
+            </p>
+          </div>
+        </li>
+        <li class="step" data-reveal style="--i:3">
+          <span class="step-no" aria-hidden="true">04</span>
+          <div>
+            <h3><span class="t-zh">查官方文档</span><span class="t-en" lang="en">Check the official docs</span></h3>
+            <p>
+              <span class="t-zh">很多问题是因为没按文档操作导致的。遇到某个工具报错，先去它的官方文档或 README 里找答案。</span>
+              <span class="t-en" lang="en">Many problems come from skipping the manual. When a tool throws an error, look for the answer in its official docs or README first.</span>
+            </p>
+          </div>
+        </li>
+        <li class="step" data-reveal style="--i:4">
+          <span class="step-no" aria-hidden="true">05</span>
+          <div>
+            <h3><span class="t-zh">翻论坛与博客</span><span class="t-en" lang="en">Read forums and blogs</span></h3>
+            <p>
+              <span class="t-zh">StackOverflow、GitHub Issues、个人技术博客——奇怪的问题往往能在这里找到答案。</span>
+              <span class="t-en" lang="en">StackOverflow, GitHub Issues, personal tech blogs — strange problems often find their answers here.</span>
+            </p>
+          </div>
+        </li>
+        <li class="step" data-reveal style="--i:5">
+          <span class="step-no" aria-hidden="true">06</span>
+          <div>
+            <h3><span class="t-zh">向他人提问</span><span class="t-en" lang="en">Ask someone</span></h3>
+            <p>
+              <span class="t-zh">前五步都没解决，再来问学长。带上你的环境、报错信息、尝试过的方法、复现步骤与相关源码，别让别人猜。</span>
+              <span class="t-en" lang="en">If the first five steps fail, ask a senior. Bring your environment, the full error, what you've tried, reproduction steps and the relevant source code — don't make people guess.</span>
+            </p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="method-notes">
+        <figure class="quote-card" data-spot data-reveal>
+          <blockquote>
+            <span class="t-zh">“CTF 的魅力不在于分数，而在于熬夜钻研后看到 flag 弹出那一瞬间的狂喜。生活并不只有 CTF，学到你手里的技术，别人抢都抢不走。”</span>
+            <span class="t-en" lang="en">“The magic of CTF isn't the score — it's the rush when the flag pops up after a long night's work. Life is more than CTF, and the skills you truly learn are yours forever.”</span>
+          </blockquote>
+          <figcaption><span class="t-zh">—— SLsec《学习方法》</span><span class="t-en" lang="en">— SLsec, How We Learn</span></figcaption>
+        </figure>
+        <div class="warn-card" data-spot data-reveal style="--i:1">
+          <span class="warn-icon" aria-hidden="true">!</span>
+          <div>
+            <h4><span class="t-zh">没有人欠你答案</span><span class="t-en" lang="en">Nobody owes you an answer</span></h4>
+            <p>
+              <span class="t-zh">学长们回答你的问题，是因为你的问题值得回答，而不是义务。提问前请先走完六步，并认真整理：软件环境、完整报错、已尝试的方法、资料来源、期望行为、复现步骤，以及你写的源码与报错位置。</span>
+              <span class="t-en" lang="en">Seniors answer you because your question is worth answering, not out of obligation. Before asking, go through all six steps and put together: your software environment, the complete error, what you've tried, sources you've consulted, expected behavior, reproduction steps, and your code with the error location.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RESOURCES ================= -->
+    <section class="section" id="resources">
+      <header class="sec-head" data-reveal>
+        <div>
+          <span class="sec-eyebrow"><span class="t-zh">Resources · 典藏</span><span class="t-en" lang="en">Resources · The Library</span></span>
+          <h2>
+            <span class="t-zh">行囊与藏书，<br><em>都在这里</em>。</span>
+            <span class="t-en" lang="en">Everything you'll need,<br><em>all in one place.</em></span>
+          </h2>
+        </div>
+        <p class="sec-intro">
+          <span class="t-zh">刷题平台、入门读物、本地靶场与开源仓库——出发之前，先把这些装进行囊。</span>
+          <span class="t-en" lang="en">Practice platforms, starter readings, a local range and open-source repos — pack these before you set off.</span>
+        </p>
+      </header>
+
+      <div class="res-grid">
+        <a class="res-card" href="https://www.ctfhub.com/" target="_blank" rel="noopener noreferrer" data-spot data-tilt="2" data-reveal style="--i:0">
+          <span class="res-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M3.5 12h17"/></svg>
+          </span>
+          <span class="res-body">
+            <h3>CTFHub</h3>
+            <p><span class="t-zh">在线 CTF 刷题平台，从技能树开始逐题攻克</span><span class="t-en" lang="en">Online CTF practice platform — climb the skill tree, one challenge at a time</span></p>
+          </span>
+          <span class="res-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="res-card" href="https://adworld.xctf.org.cn/" target="_blank" rel="noopener noreferrer" data-spot data-tilt="2" data-reveal style="--i:1">
+          <span class="res-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.6l-4 4.1.9 6-4.9-2.9-4.9 2.9.9-6-4-4.1 5.4-1L12 3Z"/></svg>
+          </span>
+          <span class="res-body">
+            <h3><span class="t-zh">攻防世界</span><span class="t-en" lang="en">Adworld</span></h3>
+            <p><span class="t-zh">XCTF 社区练习平台，海量题目与赛事真题</span><span class="t-en" lang="en">XCTF community practice platform with a huge library of challenges and past competition problems</span></p>
+          </span>
+          <span class="res-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="res-card" href="https://www.criwits.top/missing/" target="_blank" rel="noopener noreferrer" data-spot data-tilt="2" data-reveal style="--i:2">
+          <span class="res-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M8 20h8M12 16.5V20M7 9h4M7 12h7"/></svg>
+          </span>
+          <span class="res-body">
+            <h3><span class="t-zh">你缺失的那门计算机课</span><span class="t-en" lang="en">The Computer Course You Missed</span></h3>
+            <p><span class="t-zh">电脑基础入门推荐，写给零基础同学的必修课</span><span class="t-en" lang="en">A recommended introduction to computing — the essential course for absolute beginners</span></p>
+          </span>
+          <span class="res-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="res-card" href="https://hello-ctf.com/" target="_blank" rel="noopener noreferrer" data-spot data-tilt="2" data-reveal style="--i:3">
+          <span class="res-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C7 4 9.3 4 12 5.7 14.7 4 17 4 20 5.5V19c-3-1.5-5.3-1.5-8 .2-2.7-1.7-5-1.7-8-.2V5.5Z"/><path d="M12 5.7V19"/></svg>
+          </span>
+          <span class="res-body">
+            <h3>Hello-CTF</h3>
+            <p><span class="t-zh">开源 CTF 指南，社区共同维护的入门手册</span><span class="t-en" lang="en">Open-source CTF guide — a community-maintained handbook for beginners</span></p>
+          </span>
+          <span class="res-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="res-card" href="http://172.16.173.140/" target="_blank" rel="noopener noreferrer" data-spot data-tilt="2" data-reveal style="--i:4">
+          <span class="res-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9l3 2.5L7 14M13 14h4"/></svg>
+          </span>
+          <span class="res-body">
+            <h3><span class="t-zh">本地靶场</span><span class="t-en" lang="en">Local Range</span></h3>
+            <p><span class="t-zh">校园网内访问 · 172.16.173.140</span><span class="t-en" lang="en">Campus network only · 172.16.173.140</span></p>
+          </span>
+          <span class="res-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="res-card" href="https://github.com/SLsec" target="_blank" rel="noopener noreferrer" data-spot data-tilt="2" data-reveal style="--i:5">
+          <span class="res-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .6a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.4 11.4 0 0 0 12 .6Z"/></svg>
+          </span>
+          <span class="res-body">
+            <h3>GitHub · SLsec</h3>
+            <p><span class="t-zh">实验室开源主页，工具与项目都在这里</span><span class="t-en" lang="en">The lab's open-source home — tools and projects live here</span></p>
+          </span>
+          <span class="res-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="res-card" href="https://github.com/kanaD3-Chan/CTF-Newbie-Sandbox" target="_blank" rel="noopener noreferrer" data-spot data-tilt="2" data-reveal style="--i:6">
+          <span class="res-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8.5L4 12l4.5 3.5M15.5 8.5L20 12l-4.5 3.5M13.5 5.5l-3 13"/></svg>
+          </span>
+          <span class="res-body">
+            <h3><span class="t-zh">CTF 出题源码</span><span class="t-en" lang="en">CTF Challenge Sources</span></h3>
+            <p><span class="t-zh">CTF-Newbie-Sandbox · 新生赛题目源码</span><span class="t-en" lang="en">CTF-Newbie-Sandbox · source code for freshman contest challenges</span></p>
+          </span>
+          <span class="res-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="res-card" href="https://slsec.top" target="_blank" rel="noopener noreferrer" data-spot data-tilt="2" data-reveal style="--i:7">
+          <span class="res-mark" aria-hidden="true"><svg><use href="#i-spark"></use></svg></span>
+          <span class="res-body">
+            <h3>slsec.top</h3>
+            <p><span class="t-zh">《CTF 入门手册》在线阅读与持续更新</span><span class="t-en" lang="en">Read the CTF Starter Handbook online — continuously updated</span></p>
+          </span>
+          <span class="res-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ================= DARK BAND / CTA ================= -->
+    <section class="dark-band" aria-labelledby="ctaTitle">
+      <div class="dark-band-inner" data-reveal>
+        <div>
+          <span class="dark-kicker"><span class="t-zh">完整手册 · 在线阅览</span><span class="t-en" lang="en">Full Handbook · Read Online</span></span>
+          <h3 id="ctaTitle"><span class="t-zh">从零基础到 CTF 赛场</span><span class="t-en" lang="en">From zero to the CTF arena.</span></h3>
+          <p>
+            <span class="t-zh">六大方向、六十余篇原创笔记；通用基础、工具清单与学习方法一应俱全，持续更新中。</span>
+            <span class="t-en" lang="en">Six tracks, 60+ original guides, plus foundations, a tool list and study methods — all in one place, always growing.</span>
+          </p>
+        </div>
+        <a class="btn btn-primary" href="https://slsec.top" target="_blank" rel="noopener noreferrer">
+          <span class="t-zh">访问 slsec.top</span><span class="t-en" lang="en">Visit slsec.top</span> <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="foot-main">
+      <a class="foot-brand" href="#top" aria-label="回到顶部" data-en-aria="Back to top">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#i-hourglass"></use></svg></span>
+        <strong>SLsec</strong>
+        <span class="foot-tagline">
+          <span class="t-zh">网络安全实验室 · 砺剑护盾 · 攻防兼备</span>
+          <span class="t-en" lang="en">Cyber Security Lab · Sharpen the Blade, Guard the Shield</span>
+        </span>
+      </a>
+      <div class="foot-links">
+        <a href="#about"><span class="t-zh">关于</span><span class="t-en" lang="en">About</span></a>
+        <a href="#directions"><span class="t-zh">六域</span><span class="t-en" lang="en">Tracks</span></a>
+        <a href="#method"><span class="t-zh">心法</span><span class="t-en" lang="en">Method</span></a>
+        <a href="#resources"><span class="t-zh">典藏</span><span class="t-en" lang="en">Resources</span></a>
+        <a href="https://slsec.top" target="_blank" rel="noopener noreferrer">slsec.top ↗</a>
+      </div>
+    </div>
+    <div class="foot-meta">
+      <span><span class="t-zh">© 2026 SLsec · 平顶山学院信息工程学院</span><span class="t-en" lang="en">© 2026 SLsec · School of Information Engineering, Pingdingshan University</span></span>
+      <span>
+        <span class="t-zh">页面内容整理自 slsec.top · </span><span class="t-en" lang="en">Content adapted from slsec.top · </span><a href="#top"><span class="t-zh">回到顶部 ↑</span><span class="t-en" lang="en">Back to top ↑</span></a>
+      </span>
+    </div>
+    <p class="foot-note">
+      <span class="t-zh">本站技术内容仅用于授权环境下的安全学习、研究、防御提升与竞赛，请勿用于任何未经合法授权的测试。使用者应自行遵守所在地法律法规。</span>
+      <span class="t-en" lang="en">All technical content on this site is for authorized security learning, research, defense and competitions only. Do not use it for any unauthorized testing. Users are responsible for complying with the laws and regulations of their jurisdiction.</span>
+    </p>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" aria-label="回到顶部" data-en-aria="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var root = document.documentElement;
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---------- page load curtain ---------- */
+      var preloader = document.getElementById('preloader');
+      var curtainDone = false;
+      function closeCurtain() {
+        if (curtainDone) return;
+        curtainDone = true;
+        root.classList.add('is-loaded');
+        window.setTimeout(function () {
+          if (preloader && preloader.parentNode) preloader.parentNode.removeChild(preloader);
+        }, 1300);
+        window.setTimeout(function () { startCounters(); }, reduceMotion ? 0 : 560);
+      }
+      if (reduceMotion) {
+        closeCurtain();
+      } else {
+        if (document.readyState === 'complete') {
+          window.setTimeout(closeCurtain, 620);
+        } else {
+          window.addEventListener('load', function () { window.setTimeout(closeCurtain, 620); });
+        }
+        window.setTimeout(closeCurtain, 2200);
+      }
+
+      /* ---------- bilingual ---------- */
+      var langBtns = Array.prototype.slice.call(document.querySelectorAll('[data-lang-btn]'));
+      var i18nEls = Array.prototype.slice.call(document.querySelectorAll('[data-en-aria]'));
+      var META = {
+        zh: {
+          title: 'SLsec · 网络安全实验室 | 砺剑护盾 · 攻防兼备',
+          desc: '平顶山学院信息工程学院 SLsec 网络安全实验室——专注于 CTF 竞赛训练、漏洞研究与安全工具开发。砺剑护盾，攻防兼备。',
+          skip: '跳到正文',
+          themeDark: '切换到深色模式',
+          themeLight: '切换到浅色模式'
+        },
+        en: {
+          title: 'SLsec · Cyber Security Lab | Sharpen the Blade, Guard the Shield',
+          desc: 'SLsec Cyber Security Lab at the School of Information Engineering, Pingdingshan University — CTF training, vulnerability research and security tooling.',
+          skip: 'Skip to content',
+          themeDark: 'Switch to dark mode',
+          themeLight: 'Switch to light mode'
+        }
+      };
+
+      function applyAriaLabels(lang) {
+        i18nEls.forEach(function (el) {
+          if (!el.dataset.zhAria) el.dataset.zhAria = el.getAttribute('aria-label') || '';
+          el.setAttribute('aria-label', lang === 'en' ? el.dataset.enAria : el.dataset.zhAria);
+        });
+      }
+
+      function applyLang(lang) {
+        lang = lang === 'en' ? 'en' : 'zh';
+        root.dataset.lang = lang;
+        root.lang = lang === 'en' ? 'en' : 'zh-CN';
+        langBtns.forEach(function (btn) {
+          var on = btn.getAttribute('data-lang-btn') === lang;
+          btn.classList.toggle('active', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        document.title = META[lang].title;
+        var desc = document.querySelector('meta[name="description"]');
+        if (desc) desc.setAttribute('content', META[lang].desc);
+        var skip = document.querySelector('.skip');
+        if (skip) skip.textContent = META[lang].skip;
+        applyAriaLabels(lang);
+        syncThemeUI();
+        try { localStorage.setItem('slsec-lang', lang); } catch (e) {}
+      }
+
+      langBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyLang(btn.getAttribute('data-lang-btn'));
+        });
+      });
+
+      /* ---------- theme toggle ---------- */
+      var toggle = document.getElementById('themeToggle');
+      function syncThemeUI() {
+        var dark = root.dataset.theme === 'dark';
+        var lang = root.dataset.lang === 'en' ? 'en' : 'zh';
+        if (toggle) {
+          toggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+          toggle.setAttribute('aria-label', dark ? META[lang].themeLight : META[lang].themeDark);
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#141413' : '#f5f4ed');
+      }
+      syncThemeUI();
+      function setTheme(next) {
+        root.dataset.theme = next;
+        try { localStorage.setItem('slsec-theme', next); } catch (e) {}
+        syncThemeUI();
+      }
+      if (toggle) {
+        toggle.addEventListener('click', function (e) {
+          var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          if (document.startViewTransition && !reduceMotion) {
+            var rect = toggle.getBoundingClientRect();
+            var x = e.clientX || (rect.left + rect.width / 2);
+            var y = e.clientY || (rect.top + rect.height / 2);
+            root.style.setProperty('--vt-x', x + 'px');
+            root.style.setProperty('--vt-y', y + 'px');
+            document.startViewTransition(function () { setTheme(next); });
+          } else {
+            setTheme(next);
+          }
+        });
+      }
+
+      /* initialize language (including static node labels) */
+      applyLang(root.dataset.lang === 'en' ? 'en' : 'zh');
+
+      /* ---------- header hairline on scroll ---------- */
+      var header = document.getElementById('siteHeader');
+      function syncHeader() {
+        if (!header) return;
+        header.classList.toggle('scrolled', window.pageYOffset > 8);
+      }
+
+      /* ---------- reveal on scroll ---------- */
+      var revealEls = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+      if ('IntersectionObserver' in window && !reduceMotion) {
+        var revealObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+        revealEls.forEach(function (el) { revealObserver.observe(el); });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add('in'); });
+      }
+
+      /* ---------- animated counters ---------- */
+      var counters = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
+      function runCounter(el) {
+        var target = parseInt(el.getAttribute('data-count'), 10);
+        if (isNaN(target)) return;
+        if (reduceMotion) { el.textContent = String(target); return; }
+        var start = null;
+        var duration = 1400;
+        function tick(now) {
+          if (start === null) start = now;
+          var p = Math.min((now - start) / duration, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = String(Math.round(target * eased));
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+      var countersStarted = false;
+      function startCounters() {
+        if (countersStarted) return;
+        countersStarted = true;
+        if ('IntersectionObserver' in window && counters.length && !reduceMotion) {
+          var counterObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                runCounter(entry.target);
+                counterObserver.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.6 });
+          counters.forEach(function (el) { counterObserver.observe(el); });
+        } else {
+          counters.forEach(function (el) { el.textContent = el.getAttribute('data-count'); });
+        }
+      }
+
+      /* ---------- scroll progress + header state + back to top ---------- */
+      var progress = document.getElementById('progress');
+      var toTop = document.getElementById('toTop');
+      if (toTop) {
+        toTop.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+      }
+      var ticking = false;
+      function onScrollFrame() {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - window.innerHeight;
+        var ratio = max > 0 ? Math.min(Math.max(window.pageYOffset / max, 0), 1) : 0;
+        if (progress) progress.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        syncHeader();
+        if (toTop) toTop.classList.toggle('show', window.pageYOffset > 720);
+        ticking = false;
+      }
+      window.addEventListener('scroll', function () {
+        if (!ticking) { ticking = true; requestAnimationFrame(onScrollFrame); }
+      }, { passive: true });
+      window.addEventListener('resize', function () {
+        if (!ticking) { ticking = true; requestAnimationFrame(onScrollFrame); }
+      });
+      onScrollFrame();
+
+      /* ---------- cursor spotlight & 3D tilt ---------- */
+      var spotEls = Array.prototype.slice.call(document.querySelectorAll('[data-spot]'));
+      spotEls.forEach(function (el) {
+        el.addEventListener('pointermove', function (e) {
+          if (e.pointerType === 'touch') return;
+          var r = el.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width;
+          var py = (e.clientY - r.top) / r.height;
+          el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+          el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        });
+      });
+
+      var tiltEls = Array.prototype.slice.call(document.querySelectorAll('[data-tilt]'));
+      var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (finePointer && !reduceMotion) {
+        tiltEls.forEach(function (el) {
+          var max = parseFloat(el.getAttribute('data-tilt')) || 3;
+          var raf = null;
+          el.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'touch') return;
+            var r = el.getBoundingClientRect();
+            var px = (e.clientX - r.left) / r.width;
+            var py = (e.clientY - r.top) / r.height;
+            var rx = ((0.5 - py) * max * 2).toFixed(2) + 'deg';
+            var ry = ((px - 0.5) * max * 2).toFixed(2) + 'deg';
+            if (raf) cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(function () {
+              el.style.setProperty('--rx', rx);
+              el.style.setProperty('--ry', ry);
+            });
+          });
+          el.addEventListener('pointerenter', function () { el.classList.remove('tilt-reset'); });
+          el.addEventListener('pointerleave', function () {
+            el.classList.add('tilt-reset');
+            el.style.setProperty('--rx', '0deg');
+            el.style.setProperty('--ry', '0deg');
+            window.setTimeout(function () { el.classList.remove('tilt-reset'); }, 560);
+          });
+        });
+      }
+
+      /* ---------- active nav link ---------- */
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[data-nav]'));
+      var sections = navLinks.map(function (a) { return document.getElementById(a.getAttribute('data-nav')); }).filter(Boolean);
+      if ('IntersectionObserver' in window && sections.length) {
+        var navObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              navLinks.forEach(function (a) {
+                a.classList.toggle('active', a.getAttribute('data-nav') === entry.target.id);
+              });
+            }
+          });
+        }, { rootMargin: '-42% 0px -52% 0px', threshold: 0 });
+        sections.forEach(function (sec) { navObserver.observe(sec); });
+      }
+    })();
+  </script>
+</body>
+</html>
