@@ -1,0 +1,4 @@
+# 编译产物
+syscalling/a
+*.o
+*.out
